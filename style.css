@@ -1,0 +1,487 @@
+:root {
+  --board: #1b1b1b;
+  --chalk: #f5f5f0;
+  --muted-chalk: rgba(245, 245, 240, 0.7);
+  --ghost: rgba(245, 245, 240, 0.12);
+  --line: rgba(245, 245, 240, 0.88);
+  --accent: #d8ff80;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--chalk);
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.04), transparent 24rem),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.025), transparent 30%),
+    var(--board);
+  font-family: "Segoe Print", "Comic Sans MS", "Bradley Hand ITC", cursive;
+  letter-spacing: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.app-shell {
+  width: min(100%, 1080px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 1.2rem 1rem 2rem;
+}
+
+.hero {
+  display: grid;
+  gap: 1.4rem;
+  margin-bottom: 2rem;
+}
+
+h1 {
+  margin: 0;
+  text-align: center;
+  font-family: "Comic Sans MS", "Segoe Print", cursive;
+  font-size: clamp(4.3rem, 18vw, 9rem);
+  font-weight: 400;
+  line-height: 0.92;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.12);
+}
+
+h1 span {
+  display: inline-block;
+  margin-left: clamp(1rem, 8vw, 4rem);
+}
+
+.stats-panel {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: auto minmax(7rem, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: clamp(2rem, 9vw, 3.25rem);
+}
+
+.field input,
+.weight-entry input {
+  width: 100%;
+  min-width: 0;
+  color: var(--chalk);
+  background: transparent;
+  border: 3px solid var(--line);
+  border-radius: 7px;
+  outline: none;
+  padding: 0.1rem 0.85rem;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 18px rgba(255, 255, 255, 0.04);
+}
+
+.field input:focus,
+.weight-entry input:focus {
+  border-color: var(--accent);
+}
+
+.field em {
+  font-style: normal;
+}
+
+.page {
+  /* Pages fade in softly to keep the chalkboard UI feeling light and game-like. */
+  display: none;
+  animation: pageIn 320ms ease both;
+}
+
+.page.active {
+  display: block;
+}
+
+.section-heading {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  font-size: clamp(2rem, 8vw, 3.7rem);
+}
+
+.section-heading p {
+  margin: 0;
+  text-align: center;
+}
+
+.muscle-stage {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 2.25rem;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.muscle-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.illustration-wrap {
+  text-align: center;
+}
+
+.muscle-illustration {
+  width: min(74vw, 17rem);
+  margin: 0 auto;
+}
+
+.muscle-illustration svg {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.16));
+}
+
+.muscle-illustration path,
+.muscle-illustration circle {
+  fill: none;
+  stroke: var(--chalk);
+  stroke-width: 4.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.muscle-illustration .shade {
+  /* Dashed strokes mimic hand-shaded chalk muscle fibers without bitmap assets. */
+  fill: rgba(245, 245, 240, 0.06);
+  stroke-dasharray: 2 7;
+}
+
+.illustration-wrap h2,
+.result-header h2 {
+  margin: -0.6rem 0 0;
+  font-size: clamp(2.6rem, 12vw, 4rem);
+  font-weight: 400;
+}
+
+.exercise-options {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.exercise-choice,
+.chosen-exercise {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 3rem;
+  padding: 0.25rem 0.75rem;
+  border: 3px solid var(--line);
+  border-radius: 5px;
+  color: var(--chalk);
+  font-size: clamp(1.55rem, 7vw, 2.1rem);
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.exercise-choice:hover {
+  transform: translateX(0.25rem);
+  background: var(--ghost);
+}
+
+.exercise-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fake-check {
+  width: 1.3rem;
+  aspect-ratio: 1;
+  border: 3px solid var(--line);
+  border-radius: 3px;
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+
+.exercise-choice input:checked + .fake-check,
+.fake-check.active {
+  background: var(--chalk);
+  box-shadow: inset 0 0 0 4px var(--board);
+}
+
+.exercise-options small {
+  display: block;
+  margin-top: -0.25rem;
+  color: var(--muted-chalk);
+  text-align: center;
+  font-size: clamp(1.2rem, 5vw, 1.6rem);
+}
+
+.side-nav {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 4rem;
+  padding: 0;
+  color: var(--chalk);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.side-nav span {
+  width: 2rem;
+  height: 2rem;
+  border-left: 4px solid currentColor;
+  border-bottom: 4px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.side-nav.next span {
+  transform: rotate(225deg);
+}
+
+.bottom-actions {
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+  margin-top: 2rem;
+}
+
+.bottom-actions.split {
+  grid-template-columns: 1fr 1fr;
+}
+
+.counter {
+  margin: 0;
+  color: var(--muted-chalk);
+  font-size: 1.6rem;
+}
+
+.chalk-button {
+  min-height: 3.2rem;
+  width: 100%;
+  color: var(--chalk);
+  background: transparent;
+  border: 3px solid var(--line);
+  border-radius: 999px;
+  padding: 0.25rem 1.2rem;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  cursor: pointer;
+  transition: transform 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.chalk-button:hover,
+.chalk-button.primary {
+  background: var(--chalk);
+  color: var(--board);
+}
+
+.chalk-button:hover {
+  transform: translateY(-2px);
+}
+
+.weight-grid,
+.results-grid {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.weight-entry {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.weight-entry label {
+  display: grid;
+  gap: 0.2rem;
+  text-align: center;
+  font-size: clamp(2rem, 9vw, 3rem);
+}
+
+.weight-entry input {
+  min-height: 3.4rem;
+  text-align: center;
+  font-size: 2rem;
+}
+
+.result-header {
+  margin-bottom: 1.4rem;
+  text-align: center;
+}
+
+.result-header p {
+  margin: 0.2rem 0;
+  font-family: "Comic Sans MS", "Segoe Print", cursive;
+  font-size: clamp(2.8rem, 12vw, 5rem);
+}
+
+.score-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  font-size: 1.7rem;
+}
+
+.score-line strong {
+  font-size: 2.5rem;
+}
+
+.result-card {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem;
+  border: 3px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  animation: cardUp 480ms ease both;
+  animation-delay: var(--delay);
+}
+
+.result-card h3,
+.result-card p {
+  margin: 0;
+}
+
+.result-card h3 {
+  font-size: 2.4rem;
+  font-weight: 400;
+}
+
+.result-card p {
+  color: var(--muted-chalk);
+  font-size: 1.45rem;
+}
+
+.result-card dl,
+.result-card dl div {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.result-card dl {
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+}
+
+.result-card dt {
+  color: var(--muted-chalk);
+  font-size: 1.1rem;
+}
+
+.result-card dd {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.progress {
+  height: 0.8rem;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--chalk);
+  animation: fillBar 800ms ease both;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fillBar {
+  from {
+    width: 0;
+  }
+}
+
+@media (min-width: 680px) {
+  .app-shell {
+    padding: 2rem 2.5rem 3rem;
+  }
+
+  .stats-panel {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+  }
+
+  .muscle-stage {
+    grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+    gap: 1rem;
+  }
+
+  .muscle-card {
+    grid-template-columns: minmax(15rem, 0.9fr) minmax(19rem, 1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+  }
+
+  .muscle-illustration {
+    width: min(34vw, 20rem);
+  }
+
+  .bottom-actions {
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .bottom-actions .counter {
+    grid-column: 2;
+  }
+
+  .bottom-actions .chalk-button {
+    grid-column: 2;
+    min-width: 12rem;
+  }
+
+  .bottom-actions.split {
+    display: flex;
+    justify-content: center;
+  }
+
+  .bottom-actions.split .chalk-button {
+    width: auto;
+    min-width: 12rem;
+  }
+
+  .weight-entry {
+    grid-template-columns: minmax(17rem, 1fr) minmax(16rem, 1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+  }
+
+  .results-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 980px) {
+  .results-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

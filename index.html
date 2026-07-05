@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lift'em Up</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <h1>Lift'em <span>up</span></h1>
+
+        <section class="stats-panel" aria-label="Body measurements">
+          <label class="field">
+            <span>Height</span>
+            <input id="heightInput" type="number" min="80" max="250" inputmode="decimal" placeholder="0" />
+            <em>cm</em>
+          </label>
+
+          <label class="field">
+            <span>Weight</span>
+            <input id="bodyweightInput" type="number" min="20" max="300" inputmode="decimal" placeholder="0" />
+            <em>kg</em>
+          </label>
+        </section>
+      </header>
+
+      <section id="exercisePage" class="page active" aria-labelledby="exerciseTitle">
+        <div class="section-heading">
+          <p>Muscle Group</p>
+          <p>Fav Exercise</p>
+        </div>
+
+        <article class="muscle-stage">
+          <button class="side-nav" id="prevGroup" type="button" aria-label="Previous muscle group">
+            <span></span>
+          </button>
+
+          <div class="muscle-card">
+            <div class="illustration-wrap">
+              <div id="muscleIllustration" class="muscle-illustration" aria-hidden="true"></div>
+              <h2 id="exerciseTitle"></h2>
+            </div>
+
+            <form id="exerciseOptions" class="exercise-options"></form>
+          </div>
+
+          <button class="side-nav next" id="nextGroup" type="button" aria-label="Next muscle group">
+            <span></span>
+          </button>
+        </article>
+
+        <div class="bottom-actions">
+          <p id="groupCounter" class="counter"></p>
+          <button id="toWeights" class="chalk-button primary" type="button">Next</button>
+        </div>
+      </section>
+
+      <section id="weightPage" class="page" aria-labelledby="weightTitle">
+        <div class="section-heading two-column">
+          <p>Fav Exercise</p>
+          <p id="weightTitle">Weight you lifted</p>
+        </div>
+
+        <div id="weightEntries" class="weight-grid"></div>
+
+        <div class="bottom-actions split">
+          <button id="backToExercises" class="chalk-button" type="button">Previous</button>
+          <button id="calculate" class="chalk-button primary" type="button">Calculate</button>
+        </div>
+      </section>
+
+      <section id="resultsPage" class="page" aria-labelledby="resultsTitle">
+        <div class="result-header">
+          <h2 id="resultsTitle">Overall Tier</h2>
+          <p id="overallTier">-</p>
+          <div class="score-line">
+            <span>Overall Score</span>
+            <strong id="overallScore">0</strong>
+          </div>
+        </div>
+
+        <div id="resultsCards" class="results-grid"></div>
+
+        <div class="bottom-actions split">
+          <button id="backToWeights" class="chalk-button" type="button">Previous</button>
+          <button id="restart" class="chalk-button primary" type="button">Start Over</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="tiers.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
