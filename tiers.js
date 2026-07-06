@@ -1,120 +1,119 @@
 /*
-  Edit tier names, score values, or ratio thresholds here.
-  Each muscle group has its own table so balancing can be tuned independently.
-  minRatio is the minimum bodyweight ratio required for that tier.
+  Tier editing guide
+  ------------------
+  Each muscle group has its own rank range table below.
+  The app automatically expands every rank into three tiers:
+  Stone I, Stone II, Stone III, Copper I, and so on.
+
+  Ratios use:
+  liftedWeight / bodyWeight
+
+  Legendary is open-ended in the design. To create Legendary I, II, and III,
+  the generator uses the previous rank width as the Legendary split width.
+  Anything above Legendary III stays Legendary III.
 */
 
-const CHEST_TIER_THRESHOLDS = [
-  { name: "Stone", minRatio: 0, score: 10 },
-  { name: "Bronze I", minRatio: 0.35, score: 20 },
-  { name: "Bronze II", minRatio: 0.5, score: 30 },
-  { name: "Bronze III", minRatio: 0.65, score: 40 },
-  { name: "Silver I", minRatio: 0.7, score: 52 },
-  { name: "Silver II", minRatio: 0.8, score: 64 },
-  { name: "Silver III", minRatio: 0.9, score: 76 },
-  { name: "Gold I", minRatio: 1.0, score: 88 },
-  { name: "Gold II", minRatio: 1.2, score: 100 },
-  { name: "Gold III", minRatio: 1.5, score: 115 },
-  { name: "Platinum I", minRatio: 1.85, score: 132 },
-  { name: "Platinum II", minRatio: 2.1, score: 150 },
-  { name: "Legend", minRatio: 2.4, score: 175 }
+const TIER_DIVISIONS = ["I", "II", "III"];
+
+function createTierThresholds(rankRanges) {
+  return rankRanges.flatMap((range, rangeIndex) => {
+    const previousRange = rankRanges[rangeIndex - 1];
+    const fallbackWidth = previousRange ? previousRange.end - previousRange.start : range.end - range.start;
+    const end = range.end ?? range.start + fallbackWidth;
+    const step = (end - range.start) / TIER_DIVISIONS.length;
+
+    return TIER_DIVISIONS.map((division, divisionIndex) => ({
+      name: `${range.name} ${division}`,
+      minRatio: Number((range.start + step * divisionIndex).toFixed(4)),
+      score: rangeIndex * TIER_DIVISIONS.length + divisionIndex + 1
+    }));
+  });
+}
+
+const CHEST_RANK_RANGES = [
+  { name: "Stone", start: 0, end: 0.3 },
+  { name: "Copper", start: 0.3, end: 0.6 },
+  { name: "Iron", start: 0.6, end: 0.9 },
+  { name: "Silver", start: 0.9, end: 1.2 },
+  { name: "Gold", start: 1.2, end: 1.5 },
+  { name: "Diamond", start: 1.5, end: 1.8 },
+  { name: "Platinum", start: 1.8, end: 2.1 },
+  { name: "Legendary", start: 2.1 }
 ];
 
-const BACK_TIER_THRESHOLDS = [
-  { name: "Stone", minRatio: 0, score: 10 },
-  { name: "Bronze I", minRatio: 0.4, score: 20 },
-  { name: "Bronze II", minRatio: 0.55, score: 30 },
-  { name: "Bronze III", minRatio: 0.7, score: 40 },
-  { name: "Silver I", minRatio: 0.85, score: 52 },
-  { name: "Silver II", minRatio: 1, score: 64 },
-  { name: "Silver III", minRatio: 1.15, score: 76 },
-  { name: "Gold I", minRatio: 1.2, score: 88 },
-  { name: "Gold II", minRatio: 1.5, score: 100 },
-  { name: "Gold III", minRatio: 1.7, score: 115 },
-  { name: "Platinum I", minRatio: 1.8, score: 132 },
-  { name: "Platinum II", minRatio: 2.2, score: 150 },
-  { name: "Legend", minRatio: 2.5, score: 175 }
+const BACK_RANK_RANGES = [
+  { name: "Stone", start: 0, end: 0.4 },
+  { name: "Copper", start: 0.4, end: 0.6 },
+  { name: "Iron", start: 0.6, end: 0.85 },
+  { name: "Silver", start: 0.85, end: 1.1 },
+  { name: "Gold", start: 1.1, end: 1.35 },
+  { name: "Diamond", start: 1.35, end: 1.6 },
+  { name: "Platinum", start: 1.6, end: 1.9 },
+  { name: "Legendary", start: 1.9 }
 ];
 
-const SHOULDERS_TIER_THRESHOLDS = [
-  { name: "Stone", minRatio: 0, score: 10 },
-  { name: "Bronze I", minRatio: 0.2, score: 20 },
-  { name: "Bronze II", minRatio: 0.3, score: 30 },
-  { name: "Bronze III", minRatio: 0.4, score: 40 },
-  { name: "Silver I", minRatio: 0.5, score: 52 },
-  { name: "Silver II", minRatio: 0.6, score: 64 },
-  { name: "Silver III", minRatio: 0.7, score: 76 },
-  { name: "Gold I", minRatio: 0.8, score: 88 },
-  { name: "Gold II", minRatio: 0.9, score: 100 },
-  { name: "Gold III", minRatio: 1.0, score: 115 },
-  { name: "Platinum I", minRatio: 1.1, score: 132 },
-  { name: "Platinum II", minRatio: 1.15, score: 150 },
-  { name: "Legend", minRatio: 1.16, score: 175 }
+const SHOULDERS_RANK_RANGES = [
+  { name: "Stone", start: 0, end: 0.25 },
+  { name: "Copper", start: 0.25, end: 0.4 },
+  { name: "Iron", start: 0.4, end: 0.55 },
+  { name: "Silver", start: 0.55, end: 0.7 },
+  { name: "Gold", start: 0.7, end: 0.85 },
+  { name: "Diamond", start: 0.85, end: 1 },
+  { name: "Platinum", start: 1, end: 1.15 },
+  { name: "Legendary", start: 1.15 }
 ];
 
-const BICEPS_TIER_THRESHOLDS = [
-  { name: "Stone", minRatio: 0, score: 10 },
-  { name: "Bronze I", minRatio: 0.15, score: 20 },
-  { name: "Bronze II", minRatio: 0.22, score: 30 },
-  { name: "Bronze III", minRatio: 0.25, score: 40 },
-  { name: "Silver I", minRatio: 0.26, score: 52 },
-  { name: "Silver II", minRatio: 0.46, score: 64 },
-  { name: "Silver III", minRatio: 0.45, score: 76 },
-  { name: "Gold I", minRatio: 0.45, score: 88 },
-  { name: "Gold II", minRatio: 0.72, score: 100 },
-  { name: "Gold III", minRatio: 0.55, score: 115 },
-  { name: "Platinum I", minRatio: 0.56, score: 132 },
-  { name: "Platinum II", minRatio: 0.75, score: 150 },
-  { name: "Legend", minRatio: 0.76, score: 175 }
+const BICEPS_RANK_RANGES = [
+  { name: "Stone", start: 0, end: 0.15 },
+  { name: "Copper", start: 0.15, end: 0.25 },
+  { name: "Iron", start: 0.25, end: 0.35 },
+  { name: "Silver", start: 0.35, end: 0.45 },
+  { name: "Gold", start: 0.45, end: 0.55 },
+  { name: "Diamond", start: 0.55, end: 0.65 },
+  { name: "Platinum", start: 0.65, end: 0.75 },
+  { name: "Legendary", start: 0.75 }
 ];
 
-const TRICEPS_TIER_THRESHOLDS = [
-  { name: "Stone", minRatio: 0, score: 10 },
-  { name: "Bronze I", minRatio: 0.16, score: 20 },
-  { name: "Bronze II", minRatio: 0.20, score: 30 },
-  { name: "Bronze III", minRatio: 0.25, score: 40 },
-  { name: "Silver I", minRatio: 0.26, score: 52 },
-  { name: "Silver II", minRatio: 0.35, score: 64 },
-  { name: "Silver III", minRatio: 0.45, score: 76 },
-  { name: "Gold I", minRatio: 0.46, score: 88 },
-  { name: "Gold II", minRatio: 0.50, score: 100 },
-  { name: "Gold III", minRatio: 0.55, score: 115 },
-  { name: "Platinum I", minRatio: 0.65, score: 132 },
-  { name: "Platinum II", minRatio: 0.75, score: 150 },
-  { name: "Legend", minRatio: 0.76, score: 175 }
+const TRICEPS_RANK_RANGES = [
+  { name: "Stone", start: 0, end: 0.15 },
+  { name: "Copper", start: 0.15, end: 0.25 },
+  { name: "Iron", start: 0.25, end: 0.35 },
+  { name: "Silver", start: 0.35, end: 0.45 },
+  { name: "Gold", start: 0.45, end: 0.55 },
+  { name: "Diamond", start: 0.55, end: 0.65 },
+  { name: "Platinum", start: 0.65, end: 0.75 },
+  { name: "Legendary", start: 0.75 }
 ];
 
-const LEGS_TIER_THRESHOLDS = [
-  { name: "Stone", minRatio: 0, score: 10 },
-  { name: "Bronze I", minRatio: 0.50, score: 20 },
-  { name: "Bronze II", minRatio: 0.75, score: 30 },
-  { name: "Bronze III", minRatio: 0.80, score: 40 },
-  { name: "Silver I", minRatio: 1.1, score: 52 },
-  { name: "Silver II", minRatio: 1.35, score: 64 },
-  { name: "Silver III", minRatio: 1.5, score: 76 },
-  { name: "Gold I", minRatio: 1.55, score: 88 },
-  { name: "Gold II", minRatio: 1.7, score: 100 },
-  { name: "Gold III", minRatio: 1.9, score: 115 },
-  { name: "Platinum I", minRatio: 2, score: 132 },
-  { name: "Platinum II", minRatio: 2.7, score: 150 },
-  { name: "Legend", minRatio: 2.71, score: 175 }
+const LEGS_RANK_RANGES = [
+  { name: "Stone", start: 0, end: 0.5 },
+  { name: "Copper", start: 0.5, end: 0.8 },
+  { name: "Iron", start: 0.8, end: 1.1 },
+  { name: "Silver", start: 1.1, end: 1.5 },
+  { name: "Gold", start: 1.5, end: 1.9 },
+  { name: "Diamond", start: 1.9, end: 2.3 },
+  { name: "Platinum", start: 2.3, end: 2.7 },
+  { name: "Legendary", start: 2.7 }
 ];
 
-const POWER_TIER_THRESHOLDS = [
-  { name: "Stone", minRatio: 0, score: 10 },
-  { name: "Bronze I", minRatio: 0.65, score: 20 },
-  { name: "Bronze II", minRatio: 0.9, score: 30 },
-  { name: "Bronze III", minRatio: 1.15, score: 40 },
-  { name: "Silver I", minRatio: 1.2, score: 52 },
-  { name: "Silver II", minRatio: 1.3, score: 64 },
-  { name: "Silver III", minRatio: 1.5, score: 76 },
-  { name: "Gold I", minRatio: 1.65, score: 88 },
-  { name: "Gold II", minRatio: 1.80, score: 100 },
-  { name: "Gold III", minRatio: 2, score: 115 },
-  { name: "Platinum I", minRatio: 2.1, score: 132 },
-  { name: "Platinum II", minRatio: 2.5, score: 150 },
-  { name: "Legend", minRatio: 3, score: 175 }
+const POWER_RANK_RANGES = [
+  { name: "Stone", start: 0, end: 0.7 },
+  { name: "Copper", start: 0.7, end: 1 },
+  { name: "Iron", start: 1, end: 1.4 },
+  { name: "Silver", start: 1.4, end: 1.8 },
+  { name: "Gold", start: 1.8, end: 2.2 },
+  { name: "Diamond", start: 2.2, end: 2.6 },
+  { name: "Platinum", start: 2.6, end: 3 },
+  { name: "Legendary", start: 3 }
 ];
+
+const CHEST_TIER_THRESHOLDS = createTierThresholds(CHEST_RANK_RANGES);
+const BACK_TIER_THRESHOLDS = createTierThresholds(BACK_RANK_RANGES);
+const SHOULDERS_TIER_THRESHOLDS = createTierThresholds(SHOULDERS_RANK_RANGES);
+const BICEPS_TIER_THRESHOLDS = createTierThresholds(BICEPS_RANK_RANGES);
+const TRICEPS_TIER_THRESHOLDS = createTierThresholds(TRICEPS_RANK_RANGES);
+const LEGS_TIER_THRESHOLDS = createTierThresholds(LEGS_RANK_RANGES);
+const POWER_TIER_THRESHOLDS = createTierThresholds(POWER_RANK_RANGES);
 
 const MUSCLE_TIER_TABLES = {
   chest: CHEST_TIER_THRESHOLDS,
@@ -126,18 +125,16 @@ const MUSCLE_TIER_TABLES = {
   power: POWER_TIER_THRESHOLDS
 };
 
-const OVERALL_SCORE_TIERS = [
-  { name: "Stone", minScore: 0 },
-  { name: "Bronze I", minScore: 20 },
-  { name: "Bronze II", minScore: 30 },
-  { name: "Bronze III", minScore: 40 },
-  { name: "Silver I", minScore: 52 },
-  { name: "Silver II", minScore: 64 },
-  { name: "Silver III", minScore: 76 },
-  { name: "Gold I", minScore: 88 },
-  { name: "Gold II", minScore: 100 },
-  { name: "Gold III", minScore: 115 },
-  { name: "Platinum I", minScore: 132 },
-  { name: "Platinum II", minScore: 150 },
-  { name: "Legend", minScore: 175 }
-];
+const OVERALL_SCORE_TIERS = createTierThresholds([
+  { name: "Stone", start: 1, end: 4 },
+  { name: "Copper", start: 4, end: 7 },
+  { name: "Iron", start: 7, end: 10 },
+  { name: "Silver", start: 10, end: 13 },
+  { name: "Gold", start: 13, end: 16 },
+  { name: "Diamond", start: 16, end: 19 },
+  { name: "Platinum", start: 19, end: 22 },
+  { name: "Legendary", start: 22, end: 25 }
+]).map((tier) => ({
+  name: tier.name,
+  minScore: tier.minRatio
+}));

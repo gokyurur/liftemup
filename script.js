@@ -156,9 +156,23 @@ function storeLiftedWeights() {
   });
 }
 
-function getTierForRatio(ratio) {
+function getTierTableForGroup(groupKey) {
+  return MUSCLE_TIER_TABLES[groupKey] || MUSCLE_TIER_TABLES.chest;
+}
+
+function getTierForRatio(groupKey, ratio) {
   // Tier data is intentionally kept in tiers.js so balancing can happen there.
-  return TIER_THRESHOLDS.reduce((best, tier) => (ratio >= tier.minRatio ? tier : best), TIER_THRESHOLDS[0]);
+  const table = getTierTableForGroup(groupKey);
+  return table.reduce((best, tier) => (ratio >= tier.minRatio ? tier : best), table[0]);
+}
+
+function getMaxRatioForGroup(groupKey) {
+  const table = getTierTableForGroup(groupKey);
+  return table[table.length - 1].minRatio;
+}
+
+function getOverallTierForScore(score) {
+  return OVERALL_SCORE_TIERS.reduce((best, tier) => (score >= tier.minScore ? tier : best), OVERALL_SCORE_TIERS[0]);
 }
 
 function calculateResults() {
@@ -174,7 +188,7 @@ function calculateResults() {
   const results = selectedGroups().map((group) => {
     const lifted = Number(state.liftedWeights[group.key]) || 0;
     const ratio = lifted / bodyweight;
-    const tier = getTierForRatio(ratio);
+    const tier = getTierForRatio(group.key, ratio);
 
     return {
       group,
@@ -193,17 +207,14 @@ function renderResults(results) {
   const averageScore = results.length
     ? Math.round(results.reduce((sum, result) => sum + result.tier.score, 0) / results.length)
     : 0;
-  const averageRatio = results.length
-    ? results.reduce((sum, result) => sum + result.ratio, 0) / results.length
-    : 0;
-  const maxRatio = TIER_THRESHOLDS.at(-1).minRatio;
-  const overall = getTierForRatio(averageRatio);
+  const overall = getOverallTierForScore(averageScore);
 
   overallTier.textContent = overall.name;
   overallScore.textContent = averageScore;
 
   resultsCards.innerHTML = results
     .map((result, index) => {
+      const maxRatio = getMaxRatioForGroup(result.group.key);
       const progress = Math.min((result.ratio / maxRatio) * 100, 100);
       return `
         <article class="result-card" style="--delay: ${index * 90}ms">
